@@ -1,29 +1,71 @@
-# Welcome to your Lovable project
+# Creators App
 
-This project was built with [Lovable](https://lovable.dev).
+Creators App is a creator platform with a React frontend and a separate Express API. The app includes account sign-in and registration, email verification, profile setup, creator discovery, and booking flows.
 
-## Build with Lovable
+## Tech stack
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+- Frontend: React, TypeScript, TanStack Start, and Vite
+- API: Node.js and Express
+- Database: MongoDB with Mongoose
+- Email: SMTP for verification codes and password recovery
+- Profile images: Cloudinary
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+## Requirements
 
-## Development
+- Node.js 20 or later
+- npm
+- MongoDB running locally or a MongoDB Atlas connection string
+- SMTP credentials for email delivery
+- Cloudinary credentials for profile image uploads
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Run locally
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+Install the frontend and API dependencies from the project root:
+
+```powershell
+npm install
+npm run install:api
+```
+
+Create the API environment file by copying the example:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+Edit `backend/.env` and set the database, authentication, email, and image upload values. At minimum, configure `MONGODB_URI`, `JWT_SECRET`, and the SMTP settings. Add the Cloudinary values to enable profile photo uploads. Do not commit this file or share its secret values.
+
+Run the API and frontend in separate PowerShell windows from the project root:
+
+```powershell
+npm run dev:api
+```
+
+```powershell
 npm run dev
 ```
 
-## Built with
+The frontend is served by Vite, usually at `http://localhost:5173`. The API listens on port `4000` by default. The API health endpoint is `http://localhost:4000/api/health`.
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+For local MongoDB, the example connection string is `mongodb://127.0.0.1:27017/creators_app`. For Atlas, use the connection string from the Atlas dashboard. See [backend/README.md](backend/README.md) for API setup details.
+
+## Environment variables
+
+Backend variables are documented in [`backend/.env.example`](backend/.env.example). Configure them in `backend/.env` for local development and in your hosting provider's environment settings for deployment.
+
+The frontend accepts `VITE_API_URL` to choose the API base URL. If it is not set, local development uses `http://localhost:4000`. Values with the `VITE_` prefix are included in browser code, so never put passwords, database connection strings, or private API keys in them.
+
+## Deployment
+
+The frontend and API deploy as separate services from this repository:
+
+- Deploy the frontend on Vercel using the repository root.
+- Deploy the API on Render using `backend` as the service root directory.
+- Host the database on MongoDB Atlas.
+
+Set `VITE_API_URL` in Vercel to the deployed API URL. Set the backend environment variables in Render, including `MONGODB_URI`, `JWT_SECRET`, `SMTP_*`, `MAIL_FROM`, `CLOUDINARY_*`, and `WEB_ORIGIN`. `WEB_ORIGIN` must contain the exact frontend origin allowed to call the API. For production authentication, configure the frontend and API on the same parent domain or route API requests through a same-origin proxy so browser session cookies work reliably.
+
+## Current limitations
+
+- Phone verification is a development mock and does not send SMS messages. Add an SMS provider before enabling real phone verification in production.
+- Some discovery and booking screens still use in-memory demo data. That data is not persisted to MongoDB.
