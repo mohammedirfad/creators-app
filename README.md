@@ -53,7 +53,7 @@ For local MongoDB, the example connection string is `mongodb://127.0.0.1:27017/c
 
 Backend variables are documented in [`backend/.env.example`](backend/.env.example). Configure them in `backend/.env` for local development and in your hosting provider's environment settings for deployment.
 
-The frontend accepts `VITE_API_URL` to choose the API base URL. If it is not set, local development uses `http://localhost:4000`. Values with the `VITE_` prefix are included in browser code, so never put passwords, database connection strings, or private API keys in them.
+For local development, the frontend accepts `VITE_API_URL` and defaults to `http://localhost:4000`. In production it calls the same-origin `/api` path; [`vercel.json`](vercel.json) forwards those requests to Render so session cookies remain first-party. Update that rewrite if the Render API URL changes. Values with the `VITE_` prefix are included in browser code, so never put passwords, database connection strings, or private API keys in them.
 
 ## Deployment
 
@@ -63,7 +63,7 @@ The frontend and API deploy as separate services from this repository:
 - Deploy the API on Render using `backend` as the service root directory.
 - Host the database on MongoDB Atlas.
 
-Set `VITE_API_URL` in Vercel to the deployed API URL. Set the backend environment variables in Render, including `MONGODB_URI`, `JWT_SECRET`, `SMTP_*`, `MAIL_FROM`, `CLOUDINARY_*`, and `WEB_ORIGIN`. `WEB_ORIGIN` must contain the exact frontend origin allowed to call the API. For production authentication, configure the frontend and API on the same parent domain or route API requests through a same-origin proxy so browser session cookies work reliably.
+Production frontend requests use the same-origin `/api` proxy in `vercel.json`; no `VITE_API_URL` is needed in Vercel. Set the backend environment variables in Render, including `MONGODB_URI`, `JWT_SECRET`, `SMTP_*`, `MAIL_FROM`, `CLOUDINARY_*`, and `WEB_ORIGIN`. `WEB_ORIGIN` should include the exact Vercel frontend origin. If the Render API URL changes, update the rewrite destination and redeploy.
 
 ## Current limitations
 

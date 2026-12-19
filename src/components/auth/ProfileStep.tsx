@@ -8,11 +8,12 @@ import { FieldError, PrimaryButton, ProfileCard } from "./parts";
 
 const field = "h-12 w-full rounded-lg border border-line bg-white px-3.5 text-base text-ink outline-hidden placeholder:text-subtle focus:border-ink";
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const cleanName = (value: string) => value.replace(/[^\p{L}\p{M} .'-]/gu, "").replace(/\s{2,}/g, " ");
 
 export function ProfileStep({ onDone }: { onDone: () => void | Promise<void> }) {
   const { user, setUser } = useAuth();
-  const [first, setFirst] = useState(user?.firstName || "");
-  const [last, setLast] = useState(user?.lastName || "");
+  const [first, setFirst] = useState(cleanName(user?.firstName || ""));
+  const [last, setLast] = useState(cleanName(user?.lastName || ""));
   const [username, setUsername] = useState(user?.username || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [photo, setPhoto] = useState<string | null>(user?.avatarUrl || null);
@@ -112,8 +113,8 @@ export function ProfileStep({ onDone }: { onDone: () => void | Promise<void> }) 
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <label className="block text-sm text-text">First Name<input value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First name" autoComplete="given-name" className={cn(field, "mt-2")} /></label>
-          <label className="block text-sm text-text">Last Name<input value={last} onChange={(e) => setLast(e.target.value)} placeholder="Last name" autoComplete="family-name" className={cn(field, "mt-2")} /></label>
+          <label className="block text-sm text-text">First Name<input value={first} onChange={(e) => setFirst(cleanName(e.target.value))} placeholder="First name" autoComplete="given-name" maxLength={60} className={cn(field, "mt-2")} /></label>
+          <label className="block text-sm text-text">Last Name<input value={last} onChange={(e) => setLast(cleanName(e.target.value))} placeholder="Last name" autoComplete="family-name" maxLength={60} className={cn(field, "mt-2")} /></label>
         </div>
         <label className="mt-6 block text-sm text-text">Username
           <input value={username} onChange={(e) => { setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, "")); setTaken(false); setError(""); }} placeholder="Choose a username" autoComplete="username" maxLength={30} aria-invalid={taken} className={cn(field, "mt-2", taken && "border-danger focus:border-danger")} />
