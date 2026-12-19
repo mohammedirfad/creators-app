@@ -2,9 +2,9 @@ import { ArrowLeft, Eye, EyeOff, TriangleAlert } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function SignCard({ children }: { children: ReactNode }) {
+export function SignCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="w-full max-w-[556px] rounded-3xl border border-line bg-white p-6 font-sans shadow-modal sm:p-12">
+    <div className={cn("w-full max-w-[556px] rounded-3xl border border-line bg-white p-6 font-sans shadow-modal sm:p-12", className)}>
       {children}
     </div>
   );

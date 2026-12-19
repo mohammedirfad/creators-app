@@ -4,7 +4,7 @@ import { useState } from "react";
 import { isStrongPassword, isValidEmail } from "@/lib/rules";
 import { apiRequest, ApiError, useAuth, type AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
-import { BackButton, FieldError, IdentityChip, OtpInput, PasswordInput, PrimaryButton, SignCard, inputClass } from "./parts";
+import { AppleLogo, BackButton, FieldError, GoogleLogo, IdentityChip, OtpInput, PasswordInput, PrimaryButton, SignCard, inputClass } from "./parts";
 import { ProfileStep } from "./ProfileStep";
 
 type Step = "email" | "phone" | "phone-otp" | "login" | "create" | "otp" | "reset" | "profile";
@@ -45,18 +45,37 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
     await navigate({ to: "/dashboard" });
   };
 
-  return <div className="fixed inset-0 z-50 overflow-y-auto bg-white/50" onMouseDown={(e) => { if (e.target === e.currentTarget && step !== "profile") onClose(); }}>
+  return <div className="fixed inset-0 z-50 overflow-y-auto bg-white/50 backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget && step !== "profile") onClose(); }}>
     <div role="dialog" aria-modal="true" aria-label="Sign in or sign up" className="pointer-events-none flex min-h-full items-center justify-center p-4 py-10 *:pointer-events-auto">
-      {step === "email" && <SignCard>
-        <div className="text-center"><div className="mx-auto size-[72px] rounded-full bg-checker" /><h2 className="mt-7 text-xl font-semibold text-text">Welcome to Creators.app</h2><p className="mt-2 text-base text-subtle">Sign in or create your creator account.</p></div>
-        <form noValidate onSubmit={(e) => { e.preventDefault(); if (!isValidEmail(email)) setError("Please enter a valid email address."); else { setError(""); setStep("login"); } }}>
-          <label htmlFor="auth-email" className="mt-8 block text-base font-semibold text-text">Email</label>
-          <input id="auth-email" autoFocus type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@email.com" aria-invalid={Boolean(error)} className={cn(inputClass, "mt-3", error && "border-danger")} />
-          {error && <FieldError className="mt-2">{error}</FieldError>}
-          <PrimaryButton type="submit" className="mt-5" disabled={!email.trim()}>Continue with Email</PrimaryButton>
-        </form>
-        <button type="button" onClick={() => { setError(""); setStep("phone"); }} className="mt-5 flex w-full items-center justify-center gap-2 text-sm font-medium text-ink hover:underline"><Smartphone className="size-4" />Use Mobile Number</button>
-        <p className="mt-6 text-center text-xs text-subtle">By continuing, you agree to our terms and privacy policy.</p>
+      {step === "email" && <SignCard className="!max-w-[700px] !p-0 overflow-hidden rounded-[28px]">
+        <div className="px-6 pt-10 pb-9 sm:px-[60px] sm:pt-[60px] sm:pb-10">
+          <div className="text-center">
+            <div className="mx-auto size-[88px] rounded-full bg-checker" />
+            <h2 className="mt-8 text-2xl font-semibold text-text">Welcome to Creators.app</h2>
+            <p className="mt-2 text-xl text-subtle">Please sign in or sign up below.</p>
+          </div>
+          <form noValidate onSubmit={(e) => { e.preventDefault(); if (!isValidEmail(email)) setError("Please enter a valid email address."); else { setError(""); setStep("login"); } }}>
+            <div className="mt-9 flex items-center justify-between gap-4">
+              <label htmlFor="auth-email" className="text-xl font-semibold text-text">Email</label>
+              <button type="button" onClick={() => { setError(""); setStep("phone"); }} className="flex items-center gap-2 text-lg font-semibold text-subtle hover:text-ink">
+                <Smartphone className="size-[18px]" strokeWidth={1.8} />Use Mobile Number
+              </button>
+            </div>
+            <input id="auth-email" autoFocus type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@email.com" aria-invalid={Boolean(error)} className={cn(inputClass, "mt-7 h-[70px] px-5 text-lg", error && "border-danger")} />
+            {error && <FieldError className="mt-2">{error}</FieldError>}
+            <PrimaryButton type="submit" className="mt-7 h-[60px] text-lg" disabled={!email.trim()}>Continue with Email</PrimaryButton>
+          </form>
+        </div>
+        <div className="border-t border-line px-6 py-8 sm:px-[60px] sm:py-10">
+          <div className="grid gap-3.5">
+            <button type="button" className="flex h-[52px] items-center justify-center gap-3 rounded-xl border border-line bg-white text-lg font-semibold text-text transition-colors hover:bg-mist">
+              <GoogleLogo />Sign in with Google
+            </button>
+            <button type="button" className="flex h-[52px] items-center justify-center gap-3 rounded-xl border border-line bg-white text-lg font-semibold text-text transition-colors hover:bg-mist">
+              <AppleLogo />Sign in with Apple
+            </button>
+          </div>
+        </div>
       </SignCard>}
 
       {step === "phone" && <SignCard><BackButton onClick={() => { setError(""); setStep("email"); }} />
