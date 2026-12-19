@@ -63,7 +63,7 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
           <div className="text-center">
             <div className="mx-auto size-16 rounded-full bg-checker" />
             <h2 className="mt-5 text-xl font-semibold text-text">Welcome to Creators.app</h2>
-            <p className="mt-1 text-base text-subtle">Please sign in or sign up below.</p>
+            <p className="mt-1 text-base text-subtle">Sign in or create an account with your email.</p>
           </div>
           <form noValidate onSubmit={(e) => { e.preventDefault(); if (!isValidEmail(email)) setError("Please enter a valid email address."); else { setError(""); setStep("login"); } }}>
             <div className="mt-6 flex items-center justify-between gap-4">
@@ -76,6 +76,12 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
             {error && <FieldError className="mt-2">{error}</FieldError>}
             <PrimaryButton type="submit" className="mt-4 h-12 text-base" disabled={!email.trim()}>Continue with Email</PrimaryButton>
           </form>
+          <p className="mt-4 text-center text-sm text-subtle">
+            New to Creators.app?{" "}
+            <button type="button" onClick={() => { if (!isValidEmail(email)) { setError("Please enter a valid email address."); return; } setError(""); setStep("create"); }} className="font-semibold text-ink hover:underline">
+              Sign up with email
+            </button>
+          </p>
         </div>
         <div className="border-t border-line px-6 py-5 sm:px-10 sm:py-6">
           <div className="grid gap-3">
@@ -90,7 +96,7 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
       </SignCard>}
 
       {step === "phone" && <SignCard><BackButton onClick={() => { setError(""); setStep("email"); }} />
-        <h2 className="mt-8 text-xl font-medium text-text">Continue with your phone</h2><p className="mt-2 text-base text-subtle">Sign in or create your creator account with your mobile number.</p>
+        <h2 className="mt-8 text-xl font-medium text-text">Continue with your phone</h2><p className="mt-2 text-base text-subtle">Verify your number to sign in or create a new account.</p>
         <form onSubmit={(e) => { e.preventDefault(); void run(async () => { const result = await apiRequest<{ mockOtp: string }>("/auth/phone-otp", { method: "POST", body: JSON.stringify({ phone }) }); setMockOtp(result.mockOtp); setStep("phone-otp"); }); }}>
           <label htmlFor="auth-phone" className="mt-6 block text-sm font-medium text-text">Phone number</label>
           <input id="auth-phone" autoFocus type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value.replace(/[^\d+ ()-]/g, "")); setError(""); }} placeholder="+91 98765 43210" className={cn(inputClass, "mt-2", error && "border-danger")} />

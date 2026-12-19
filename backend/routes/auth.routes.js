@@ -59,17 +59,21 @@ authRouter.post("/phone-otp/verify", asyncHandler(async (req, res) => {
   let user = await User.findOne({ phone });
   if (!user) {
     const base = `creator${phone.replace(/\D/g, "").slice(-8)}`;
-    let username = base;
-    for (let suffix = 1; await User.exists({ username }); suffix += 1) {
-      username = `${base.slice(0, 30 - String(suffix).length)}${suffix}`;
+    for (let suffix = 0; suffix < 100; suffix += 1) {
+      const username = suffix === 0 ? base : `${base.slice(0, 30 - String(suffix).length)}${suffix}`;
+      try {
+        user = await User.create({ phone, phoneVerified: true, username });
+        break;
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        user = await User.findOne({ phone });
+        if (user) break;
+        const duplicateFields = Object.keys(error.keyPattern || error.keyValue || {});
+        if (duplicateFields.includes("username")) continue;
+        throw error;
+      }
     }
-    try {
-      user = await User.create({ phone, phoneVerified: true, username });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      user = await User.findOne({ phone });
-      if (!user) throw error;
-    }
+    if (!user) throw httpError(500, "Could not create an account for this phone number. Try again.", "PHONE_ACCOUNT_CREATE_FAILED");
   } else if (!user.phoneVerified) {
     user.phoneVerified = true;
     await user.save();

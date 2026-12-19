@@ -7,7 +7,7 @@ Creators App is a creator platform with a React frontend and a separate Express 
 - Frontend: React, TypeScript, TanStack Start, and Vite
 - API: Node.js and Express
 - Database: MongoDB with Mongoose
-- Email: SMTP for verification codes and password recovery
+- Email: SMTP or Resend HTTPS API for verification codes and password recovery
 - Profile images: Cloudinary
 
 ## Requirements
@@ -15,7 +15,7 @@ Creators App is a creator platform with a React frontend and a separate Express 
 - Node.js 20 or later
 - npm
 - MongoDB running locally or a MongoDB Atlas connection string
-- SMTP credentials for email delivery
+- SMTP credentials or an email API key for email delivery
 - Cloudinary credentials for profile image uploads
 
 ## Run locally
@@ -33,7 +33,7 @@ Create the API environment file by copying the example:
 Copy-Item backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` and set the database, authentication, email, and image upload values. At minimum, configure `MONGODB_URI`, `JWT_SECRET`, and the SMTP settings. Add the Cloudinary values to enable profile photo uploads. Do not commit this file or share its secret values.
+Edit `backend/.env` and set the database, authentication, email, and image upload values. At minimum, configure `MONGODB_URI` and `JWT_SECRET`. For email delivery, use SMTP or set `EMAIL_PROVIDER=resend` with a Resend API key and sender address. Add the Cloudinary values to enable profile photo uploads. Do not commit this file or share its secret values.
 
 Run the API and frontend in separate PowerShell windows from the project root:
 
@@ -63,7 +63,7 @@ The frontend and API deploy as separate services from this repository:
 - Deploy the API on Render using `backend` as the service root directory.
 - Host the database on MongoDB Atlas.
 
-Production frontend requests use the same-origin `/api` proxy in `vercel.json`; no `VITE_API_URL` is needed in Vercel. Set the backend environment variables in Render, including `MONGODB_URI`, `JWT_SECRET`, `SMTP_*`, `MAIL_FROM`, `CLOUDINARY_*`, and `WEB_ORIGIN`. `WEB_ORIGIN` should include the exact Vercel frontend origin. If the Render API URL changes, update the rewrite destination and redeploy.
+Production frontend requests use the same-origin `/api` proxy in `vercel.json`; no `VITE_API_URL` is needed in Vercel. Set the backend environment variables in Render, including `MONGODB_URI`, `JWT_SECRET`, the email provider settings, `MAIL_FROM`, `CLOUDINARY_*`, and `WEB_ORIGIN`. On Render Free use `EMAIL_PROVIDER=resend` with `RESEND_API_KEY`; SMTP on port 587 will time out there. `WEB_ORIGIN` should include the exact Vercel frontend origin. If the Render API URL changes, update the rewrite destination and redeploy.
 
 ## Current limitations
 
