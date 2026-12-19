@@ -20,10 +20,11 @@ profileRouter.patch("/", asyncHandler(async (req, res) => {
   if (!firstName || !lastName) throw httpError(400, "Enter your first and last name.", "PROFILE_NAME_REQUIRED");
   if (!/^[a-z0-9._]{3,30}$/.test(username)) throw httpError(400, "Username must be 3–30 characters using letters, numbers, dots, or underscores.", "INVALID_USERNAME");
   if (await User.exists({ username, _id: { $ne: user._id } })) throw httpError(409, "That username is already taken. Try another one.", "USERNAME_IN_USE");
-  if (phone && !/^\+?[\d ()-]{7,24}$/.test(phone)) throw httpError(400, "Enter a valid phone number.", "INVALID_PHONE");
+  if (phone && !/^\+?\d{10,15}$/.test(phone)) throw httpError(400, "Enter a valid phone number.", "INVALID_PHONE");
   if (phone && await User.exists({ phone, _id: { $ne: user._id } })) throw httpError(409, "That phone number is already linked to another account.", "PHONE_IN_USE");
   user.firstName = firstName;
   user.lastName = lastName;
+  if (phone !== user.phone) user.phoneVerified = false;
   user.phone = phone;
   user.username = username;
   await user.save();

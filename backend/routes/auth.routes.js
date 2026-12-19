@@ -32,7 +32,7 @@ authRouter.post("/register", asyncHandler(async (req, res) => {
 authRouter.post("/login", asyncHandler(async (req, res) => {
   const email = clean(req.body.email).toLowerCase();
   const user = await User.findOne({ email }).select("+passwordHash");
-  if (!user || !(await bcrypt.compare(clean(req.body.password), user.passwordHash))) {
+  if (!user || !user.passwordHash || !(await bcrypt.compare(clean(req.body.password), user.passwordHash))) {
     throw httpError(401, "Incorrect password. Try again or reset it.", "INVALID_CREDENTIALS");
   }
   if (!user.emailVerified) {
@@ -46,10 +46,8 @@ authRouter.post("/login", asyncHandler(async (req, res) => {
 authRouter.post("/phone-otp", asyncHandler(async (req, res) => {
   const phone = clean(req.body.phone).replace(/[^\d+]/g, "");
   if (!/^\+?\d{10,15}$/.test(phone)) throw httpError(400, "Enter a valid phone number.", "INVALID_PHONE");
-  const user = await User.findOne({ phone, emailVerified: true });
-  if (!user) throw httpError(404, "No account is linked to this number. Sign in with email or add the number to your profile first.", "PHONE_ACCOUNT_NOT_FOUND");
   const mockOtp = await sendMockPhoneOtp(phone);
-  return res.json({ message: "Mock OTP generated. SMS is not configured; use the code shown below to continue.", mockMode: true, mockOtp });
+  return res.json({ message: "Mock OTP generated. Verify this number to sign in or create your creator account.", mockMode: true, mockOtp });
 }));
 
 authRouter.post("/phone-otp/verify", asyncHandler(async (req, res) => {
@@ -58,8 +56,24 @@ authRouter.post("/phone-otp/verify", asyncHandler(async (req, res) => {
   if (!/^\+?\d{10,15}$/.test(phone)) throw httpError(400, "Enter a valid phone number.", "INVALID_PHONE");
   if (!/^\d{6}$/.test(code)) throw httpError(400, "Enter the six-digit code.", "INVALID_OTP");
   await verifyMockPhoneOtp(phone, code);
-  const user = await User.findOne({ phone, emailVerified: true });
-  if (!user) throw httpError(404, "No account is linked to this number.", "PHONE_ACCOUNT_NOT_FOUND");
+  let user = await User.findOne({ phone });
+  if (!user) {
+    const base = `creator${phone.replace(/\D/g, "").slice(-8)}`;
+    let username = base;
+    for (let suffix = 1; await User.exists({ username }); suffix += 1) {
+      username = `${base.slice(0, 30 - String(suffix).length)}${suffix}`;
+    }
+    try {
+      user = await User.create({ phone, phoneVerified: true, username });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      user = await User.findOne({ phone });
+      if (!user) throw error;
+    }
+  } else if (!user.phoneVerified) {
+    user.phoneVerified = true;
+    await user.save();
+  }
   setSessionCookie(res, user);
   return res.json({ user: toPublicUser(user) });
 }));

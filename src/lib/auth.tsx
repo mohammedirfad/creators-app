@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setDemo } from "@/lib/demo-store";
 
-export type AuthUser = { id: string; email: string; emailVerified: boolean; profileComplete: boolean; firstName: string; lastName: string; username: string; phone: string; avatarUrl: string };
+export type AuthUser = { id: string; email: string; emailVerified: boolean; phoneVerified: boolean; profileComplete: boolean; firstName: string; lastName: string; username: string; phone: string; avatarUrl: string };
 type AuthContextValue = { user: AuthUser | null; loading: boolean; setUser: (user: AuthUser | null) => void; refresh: () => Promise<AuthUser | null>; logout: () => Promise<void> };
 const AuthContext = createContext<AuthContextValue | null>(null);
 const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:4000").replace(/\/$/, "");

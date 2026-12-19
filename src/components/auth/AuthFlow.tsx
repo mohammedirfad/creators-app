@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Mail, Smartphone } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isStrongPassword, isValidEmail } from "@/lib/rules";
 import { apiRequest, ApiError, useAuth, type AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,17 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [purpose, setPurpose] = useState<OtpPurpose>("verify");
   const [afterOtp, setAfterOtp] = useState<"profile" | "dashboard">("dashboard");
+
+  useEffect(() => {
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+    };
+  }, []);
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -45,33 +56,33 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
     await navigate({ to: "/dashboard" });
   };
 
-  return <div className="fixed inset-0 z-50 overflow-y-auto bg-white/50 backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget && step !== "profile") onClose(); }}>
-    <div role="dialog" aria-modal="true" aria-label="Sign in or sign up" className="pointer-events-none flex min-h-full items-center justify-center p-4 py-10 *:pointer-events-auto">
-      {step === "email" && <SignCard className="!max-w-[700px] !p-0 overflow-hidden rounded-[28px]">
-        <div className="px-6 pt-10 pb-9 sm:px-[60px] sm:pt-[60px] sm:pb-10">
+  return <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-white/50 backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget && step !== "profile") onClose(); }}>
+    <div role="dialog" aria-modal="true" aria-label="Sign in or sign up" className="pointer-events-none flex min-h-full items-center justify-center p-4 py-6 *:pointer-events-auto">
+      {step === "email" && <SignCard className="!max-w-[560px] !p-0 overflow-hidden rounded-[24px]">
+        <div className="px-6 pt-7 pb-6 sm:px-10 sm:pt-8 sm:pb-6">
           <div className="text-center">
-            <div className="mx-auto size-[88px] rounded-full bg-checker" />
-            <h2 className="mt-8 text-2xl font-semibold text-text">Welcome to Creators.app</h2>
-            <p className="mt-2 text-xl text-subtle">Please sign in or sign up below.</p>
+            <div className="mx-auto size-16 rounded-full bg-checker" />
+            <h2 className="mt-5 text-xl font-semibold text-text">Welcome to Creators.app</h2>
+            <p className="mt-1 text-base text-subtle">Please sign in or sign up below.</p>
           </div>
           <form noValidate onSubmit={(e) => { e.preventDefault(); if (!isValidEmail(email)) setError("Please enter a valid email address."); else { setError(""); setStep("login"); } }}>
-            <div className="mt-9 flex items-center justify-between gap-4">
-              <label htmlFor="auth-email" className="text-xl font-semibold text-text">Email</label>
-              <button type="button" onClick={() => { setError(""); setStep("phone"); }} className="flex items-center gap-2 text-lg font-semibold text-subtle hover:text-ink">
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <label htmlFor="auth-email" className="text-base font-semibold text-text">Email</label>
+              <button type="button" onClick={() => { setError(""); setStep("phone"); }} className="flex items-center gap-2 text-base font-semibold text-subtle hover:text-ink">
                 <Smartphone className="size-[18px]" strokeWidth={1.8} />Use Mobile Number
               </button>
             </div>
-            <input id="auth-email" autoFocus type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@email.com" aria-invalid={Boolean(error)} className={cn(inputClass, "mt-7 h-[70px] px-5 text-lg", error && "border-danger")} />
+            <input id="auth-email" autoFocus type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@email.com" aria-invalid={Boolean(error)} className={cn(inputClass, "mt-4 h-14 px-4 text-base", error && "border-danger")} />
             {error && <FieldError className="mt-2">{error}</FieldError>}
-            <PrimaryButton type="submit" className="mt-7 h-[60px] text-lg" disabled={!email.trim()}>Continue with Email</PrimaryButton>
+            <PrimaryButton type="submit" className="mt-4 h-12 text-base" disabled={!email.trim()}>Continue with Email</PrimaryButton>
           </form>
         </div>
-        <div className="border-t border-line px-6 py-8 sm:px-[60px] sm:py-10">
-          <div className="grid gap-3.5">
-            <button type="button" className="flex h-[52px] items-center justify-center gap-3 rounded-xl border border-line bg-white text-lg font-semibold text-text transition-colors hover:bg-mist">
+        <div className="border-t border-line px-6 py-5 sm:px-10 sm:py-6">
+          <div className="grid gap-3">
+            <button type="button" className="flex h-11 items-center justify-center gap-3 rounded-xl border border-line bg-white text-base font-semibold text-text transition-colors hover:bg-mist">
               <GoogleLogo />Sign in with Google
             </button>
-            <button type="button" className="flex h-[52px] items-center justify-center gap-3 rounded-xl border border-line bg-white text-lg font-semibold text-text transition-colors hover:bg-mist">
+            <button type="button" className="flex h-11 items-center justify-center gap-3 rounded-xl border border-line bg-white text-base font-semibold text-text transition-colors hover:bg-mist">
               <AppleLogo />Sign in with Apple
             </button>
           </div>
@@ -79,7 +90,7 @@ export function AuthFlow({ onClose }: { onClose: () => void }) {
       </SignCard>}
 
       {step === "phone" && <SignCard><BackButton onClick={() => { setError(""); setStep("email"); }} />
-        <h2 className="mt-8 text-xl font-medium text-text">Sign in with your phone</h2><p className="mt-2 text-base text-subtle">Enter the number linked to your creator profile.</p>
+        <h2 className="mt-8 text-xl font-medium text-text">Continue with your phone</h2><p className="mt-2 text-base text-subtle">Sign in or create your creator account with your mobile number.</p>
         <form onSubmit={(e) => { e.preventDefault(); void run(async () => { const result = await apiRequest<{ mockOtp: string }>("/auth/phone-otp", { method: "POST", body: JSON.stringify({ phone }) }); setMockOtp(result.mockOtp); setStep("phone-otp"); }); }}>
           <label htmlFor="auth-phone" className="mt-6 block text-sm font-medium text-text">Phone number</label>
           <input id="auth-phone" autoFocus type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value.replace(/[^\d+ ()-]/g, "")); setError(""); }} placeholder="+91 98765 43210" className={cn(inputClass, "mt-2", error && "border-danger")} />
@@ -135,8 +146,8 @@ function OtpStep({ email, purpose, busy, error, onBack, onUseLogin, onVerify, on
 
 function PhoneOtpStep({ phone, mockOtp, busy, error, onBack, onVerify, onResend }: { phone: string; mockOtp: string; busy: boolean; error: string; onBack: () => void; onVerify: (code: string) => void; onResend: () => void }) {
   const [code, setCode] = useState("");
-  return <SignCard><BackButton onClick={onBack} /><h2 className="mt-8 text-xl font-medium text-text">Enter verification code</h2><p className="mt-2 text-base text-subtle">We sent a 6-digit code to {phone}.</p>
-    <div role="status" className="mt-5 rounded-lg border border-line bg-mist p-3 text-sm text-ink"><strong>Mock OTP:</strong> {mockOtp}. No SMS was sent. Use this code to log in.</div>
+  return <SignCard><BackButton onClick={onBack} /><h2 className="mt-8 text-xl font-medium text-text">Verify your phone number</h2><p className="mt-2 text-base text-subtle">Enter the 6-digit code for {phone}.</p>
+    <div role="status" className="mt-5 rounded-lg border border-line bg-mist p-3 text-sm text-ink"><strong>Mock OTP:</strong> {mockOtp}. No SMS was sent. This code signs you in or creates your account if you’re new.</div>
     <form onSubmit={(e) => { e.preventDefault(); onVerify(code); }}>
       <OtpInput value={code} onChange={(value) => setCode(value)} error={Boolean(error)} label="Phone verification code" className="mt-5" />
       {error && <FieldError className="mt-3">{error}</FieldError>}

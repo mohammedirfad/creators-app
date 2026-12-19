@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js",
+    "migrate:phone-auth": "node scripts/migrate-phone-auth.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function SignCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("w-full max-w-[556px] rounded-3xl border border-line bg-white p-6 font-sans shadow-modal sm:p-12", className)}>
+    <div className={cn("w-full max-w-[480px] rounded-2xl border border-line bg-white p-5 font-sans shadow-modal sm:p-8", className)}>
       {children}
     </div>
   );
@@ -14,7 +14,7 @@ export function ProfileCard({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        "w-full max-w-[436px] rounded-2xl border border-line bg-white p-6 font-inter shadow-modal sm:p-10",
+        "w-full max-w-[436px] rounded-2xl border border-line bg-white p-5 font-inter shadow-modal sm:p-8",
         className,
       )}
     >
